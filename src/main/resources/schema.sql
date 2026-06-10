@@ -1,0 +1,18 @@
+ALTER TABLE team_requests CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE candidate_applications CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE team_requests MODIFY COLUMN product_description TEXT NOT NULL;
+ALTER TABLE team_requests MODIFY COLUMN request_details TEXT NOT NULL;
+ALTER TABLE candidate_applications MODIFY COLUMN motivation TEXT NOT NULL;
+UPDATE candidate_applications SET status = 'PENDING' WHERE status IS NULL OR status = '';
+UPDATE candidate_applications SET tracking_token = UUID() WHERE tracking_token IS NULL OR tracking_token = '';
+ALTER TABLE candidate_applications MODIFY COLUMN tracking_token VARCHAR(80) NOT NULL;
+UPDATE team_requests SET embed_page_path = CONCAT('/pages/', slug, '.html') WHERE embed_page_path IS NULL OR embed_page_path = '';
+UPDATE team_requests SET lead_api_key = 'change-me-teamlead-key' WHERE lead_api_key IS NULL OR lead_api_key = '';
+UPDATE team_requests SET skill_requirements = 'Java:2, Spring Boot:2, Thymeleaf:1, MySQL:1' WHERE skill_requirements IS NULL OR skill_requirements = '';
+UPDATE team_requests SET skill_passing_score = 45 WHERE skill_passing_score IS NULL;
+UPDATE team_requests SET placement = 'EMBEDDED' WHERE placement IS NULL OR placement = '' OR placement = 'FLOATING_WIDGET';
+UPDATE team_requests SET messenger_label = 'Telegram' WHERE messenger_label IS NULL OR messenger_label = '';
+UPDATE team_requests SET portfolio_placeholder = 'https://github.com/username' WHERE portfolio_placeholder IS NULL OR portfolio_placeholder = '';
+UPDATE team_requests SET experience_level_enabled = TRUE WHERE experience_level_enabled IS NULL;
+UPDATE team_requests SET experience_level_options = 'Junior, Junior+ / Middle-, Middle, Middle+ / Senior' WHERE experience_level_options IS NULL OR experience_level_options = '';
+UPDATE team_requests SET status_recovery_by_email_enabled = TRUE WHERE status_recovery_by_email_enabled IS NULL;

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход тимлида</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body class="page-shell page-shell--centered">
+<div class="ambient ambient--left"></div>
+<div class="ambient ambient--right"></div>
+
+<main class="success-card success-card--login">
+    <p class="eyebrow">Доступ к embedded-виджету</p>
+    <h1>Панель тимлида</h1>
+    <p>
+        Введите API-ключ, который администратор сайта выдал для управления виджетом
+        <strong th:text="${teamRequest.productName}">продукта</strong>.
+    </p>
+    <p class="form-note">
+        Страница размещения: <code th:text="${teamRequest.embedPagePath}">/pages/product.html</code>
+    </p>
+
+    <form class="app-form" th:action="@{/lead/requests/{slug}/login(slug=${teamRequest.slug})}" th:object="${accessKeyForm}" method="post">
+        <input type="hidden" th:field="*{nextPath}">
+
+        <label class="field">
+            <span>API-ключ тимлида</span>
+            <input type="password" th:field="*{accessKey}" placeholder="ключ от администратора сайта">
+            <small class="field-error" th:if="${#fields.hasErrors('accessKey')}" th:errors="*{accessKey}"></small>
+        </label>
+
+        <p class="field-error" th:if="${authError}" th:text="${authError}">Ошибка</p>
+
+        <div class="form-actions">
+            <button class="primary-button" type="submit">Войти</button>
+            <a class="ghost-button" th:href="${teamRequest.embedPagePath}">Назад к странице сайта</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

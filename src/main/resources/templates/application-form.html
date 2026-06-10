@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${'Заявка в ' + teamRequest.teamName}">Заявка</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body class="page-shell page-shell--form">
+<div class="ambient ambient--left"></div>
+<div class="ambient ambient--right"></div>
+
+<main class="form-layout">
+    <section class="content-card content-card--sticky">
+        <a class="text-link" th:href="${teamRequest.embedPagePath}">← Назад к продукту</a>
+        <p class="eyebrow">Заявка кандидата</p>
+        <h1 th:text="${teamRequest.requestTitle}">Запрос команды</h1>
+        <p class="lead-small" th:text="${teamRequest.requestSummary}">Краткое описание</p>
+
+        <div class="meta-grid">
+            <div>
+                <span class="meta-grid__label">Команда</span>
+                <strong th:text="${teamRequest.teamName}">Команда</strong>
+            </div>
+            <div>
+                <span class="meta-grid__label">Статус</span>
+                <strong th:text="${teamRequest.status.label}">Открыт набор</strong>
+            </div>
+        </div>
+
+        <div class="chip-list">
+            <span class="chip" th:each="tag : ${teamRequest.technologyTags}" th:text="${tag}">Java</span>
+        </div>
+    </section>
+
+    <section class="content-card">
+        <form class="app-form" th:action="@{/requests/{slug}/apply(slug=${teamRequest.slug})}" th:object="${applicationForm}" method="post">
+            <div class="form-grid">
+                <label class="field">
+                    <span>Имя и фамилия</span>
+                    <input type="text" th:field="*{fullName}" placeholder="Иван Иванов">
+                    <small class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small>
+                </label>
+
+                <label class="field">
+                    <span>Email</span>
+                    <input type="email" th:field="*{email}" placeholder="name@example.com">
+                    <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+                </label>
+
+                <label class="field">
+                    <span th:text="${teamRequest.messengerLabel}">Telegram</span>
+                    <input type="text" th:field="*{telegram}" placeholder="@nickname">
+                    <small class="field-error" th:if="${#fields.hasErrors('telegram')}" th:errors="*{telegram}"></small>
+                </label>
+
+                <label class="field" th:if="${teamRequest.experienceLevelEnabled}">
+                    <span>Уровень опыта</span>
+                    <select th:field="*{experienceLevel}">
+                        <option value="">Выберите вариант</option>
+                        <option th:each="option : ${teamRequest.experienceLevelOptionList}" th:value="${option}" th:text="${option}">Middle</option>
+                    </select>
+                    <small class="field-error" th:if="${#fields.hasErrors('experienceLevel')}" th:errors="*{experienceLevel}"></small>
+                </label>
+
+                <div class="field field--wide skill-filter-form" th:if="${!#lists.isEmpty(teamRequest.skillCriteria)}">
+                    <span>Оцените знания по вопросам команды</span>
+                    <p class="form-note">Поставьте личную оценку от 1 до 10 по каждой сфере. Итог считается как сумма: оценка * вес.</p>
+                    <div class="skill-rating-list">
+                        <label class="skill-rating-row" th:each="criterion : ${teamRequest.skillCriteria}">
+                            <input type="hidden" name="skillNames" th:value="${criterion.name}">
+                            <span>
+                                <strong th:text="${criterion.name}">Java</strong>
+                                <small th:text="${'вес ' + criterion.weight}">вес 2</small>
+                            </span>
+                            <input type="number" name="skillRatings" min="1" max="10" value="5" required>
+                        </label>
+                    </div>
+                </div>
+
+                <label class="field field--wide">
+                    <span>Портфолио</span>
+                    <input type="url" th:field="*{portfolioUrl}" th:placeholder="${teamRequest.portfolioPlaceholder}">
+                    <small class="field-error" th:if="${#fields.hasErrors('portfolioUrl')}" th:errors="*{portfolioUrl}"></small>
+                </label>
+
+                <label class="field field--wide">
+                    <span>Почему именно вы</span>
+                    <textarea th:field="*{motivation}" rows="8" placeholder="Опишите ваш опыт, мотивацию и чем вы будете полезны команде."></textarea>
+                    <small class="field-error" th:if="${#fields.hasErrors('motivation')}" th:errors="*{motivation}"></small>
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button class="primary-button" type="submit">Отправить заявку</button>
+                <p class="form-note">После отправки заявка сразу появится в панели тимлида.</p>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

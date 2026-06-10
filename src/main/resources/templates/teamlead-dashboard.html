@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${teamRequest.dashboardTitle}">Панель тимлида</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body class="page-shell">
+<div class="ambient ambient--left"></div>
+<div class="ambient ambient--right"></div>
+
+<header class="topbar">
+    <div class="brand-mark">
+        <span class="brand-mark__name">Панель тимлида</span>
+        <span class="brand-mark__meta" th:text="${teamRequest.productName}">Демо виджета</span>
+    </div>
+    <div class="topbar__actions">
+        <a class="ghost-button" th:href="${teamRequest.embedPagePath}">Открыть публичную страницу</a>
+        <form th:action="@{/lead/requests/{slug}/logout(slug=${teamRequest.slug})}" method="post">
+            <button class="ghost-button ghost-button--danger" type="submit">Выйти</button>
+        </form>
+    </div>
+</header>
+
+<main class="dashboard-layout">
+    <section class="content-card">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Редактирование виджета</p>
+                <h1 th:text="${teamRequest.requestTitle}">Запрос команды</h1>
+            </div>
+            <span th:class="${teamRequest.statusPillClass}" th:text="${teamRequest.status.label}">Открыт набор</span>
+        </div>
+
+        <p class="success-banner" th:if="${successMessage}" th:text="${successMessage}">Сохранено</p>
+
+        <form class="app-form" data-skill-form th:action="@{/lead/requests/{slug}(slug=${teamRequest.slug})}" th:object="${requestForm}" method="post">
+            <div class="form-grid">
+                <div class="field field--wide">
+                    <span>Страница сайта с embedded-виджетом</span>
+                    <code th:text="${teamRequest.embedPagePath}">/pages/product.html</code>
+                    <p class="form-note">Этот путь задаёт администратор сайта при регистрации виджета. Тимлид управляет содержимым виджета, но не местом его размещения.</p>
+                </div>
+
+                <label class="field">
+                    <span>Название продукта</span>
+                    <input type="text" th:field="*{productName}">
+                    <small class="field-error" th:if="${#fields.hasErrors('productName')}" th:errors="*{productName}"></small>
+                </label>
+
+                <label class="field">
+                    <span>Подзаголовок</span>
+                    <input type="text" th:field="*{productTagline}">
+                    <small class="field-error" th:if="${#fields.hasErrors('productTagline')}" th:errors="*{productTagline}"></small>
+                </label>
+
+                <div class="field">
+                    <span class="field__label">
+                        Команда
+                        <span class="field-help" tabindex="0" data-tooltip="Команду задаёт администратор сайта при регистрации виджета вместе с API-ключом. Тимлид видит это значение, но не меняет его здесь.">?</span>
+                    </span>
+                    <code th:text="${teamRequest.teamName}">Команда</code>
+                    <input type="hidden" th:field="*{teamName}">
+                </div>
+
+                <label class="field">
+                    <span>Стадия продукта</span>
+                    <input type="text" th:field="*{productStage}">
+                    <small class="field-error" th:if="${#fields.hasErrors('productStage')}" th:errors="*{productStage}"></small>
+                </label>
+
+                <label class="field field--wide">
+                    <span>Заголовок запроса</span>
+                    <input type="text" th:field="*{requestTitle}">
+                    <small class="field-error" th:if="${#fields.hasErrors('requestTitle')}" th:errors="*{requestTitle}"></small>
+                </label>
+
+                <label class="field field--wide">
+                    <span>Краткое описание</span>
+                    <textarea th:field="*{requestSummary}" rows="4"></textarea>
+                    <small class="field-error" th:if="${#fields.hasErrors('requestSummary')}" th:errors="*{requestSummary}"></small>
+                </label>
+
+                <label class="field field--wide">
+                    <span>Описание продукта</span>
+                    <textarea th:field="*{productDescription}" rows="5"></textarea>
+                    <small class="field-error" th:if="${#fields.hasErrors('productDescription')}" th:errors="*{productDescription}"></small>
+                </label>
+
+                <label class="field field--wide">
+                    <span>Описание задачи</span>
+                    <textarea th:field="*{requestDetails}" rows="6"></textarea>
+                    <small class="field-error" th:if="${#fields.hasErrors('requestDetails')}" th:errors="*{requestDetails}"></small>
+                </label>
+
+                <div class="field field--wide stack-builder selection-builder selection-builder--stack">
+                    <span class="builder-heading">
+                        <span class="type-badge type-badge--stack">Стек</span>
+                        Стеки для отображения в запросе
+                        <span class="field-help" tabindex="0" data-tooltip="Эти значения показываются в карточке запроса команды и на странице заявки. Используйте не только технологии: можно указать роли, навыки, инструменты или направления.">?</span>
+                    </span>
+                    <input type="hidden" th:field="*{technologyStack}" data-stack-values>
+                    <div class="stack-list" data-stack-list>
+                        <div class="stack-row" th:each="tag : ${teamRequest.technologyTags}">
+                            <span class="type-badge type-badge--stack">Стек</span>
+                            <input class="stack-row__name" type="text" th:value="${tag}" placeholder="Например: Java">
+                            <button class="ghost-button ghost-button--danger stack-row__remove" type="button" data-remove-stack>Удалить</button>
+                        </div>
+                    </div>
+                    <button class="ghost-button stack-add-button" type="button" data-add-stack>Добавить стек</button>
+                    <small class="field-error" th:if="${#fields.hasErrors('technologyStack')}" th:errors="*{technologyStack}"></small>
+                </div>
+
+                <div class="field field--wide criterion-builder selection-builder selection-builder--question">
+                    <span class="builder-heading">
+                        <span class="type-badge type-badge--question">Вопрос</span>
+                        Вопросы для оценки знаний
+                        <span class="field-help" tabindex="0" data-tooltip="Кандидат ставит оценку от 1 до 10 по каждому вопросу. Очки считаются так: оценка умножается на вес вопроса, затем результаты по всем вопросам складываются. Например, оценка 8 при весе 2 дает 16 очков. Проходной балл сравнивается с общей суммой.">?</span>
+                    </span>
+                    <input type="hidden" th:field="*{skillRequirements}" data-skill-requirements>
+                    <div class="criterion-list" data-criterion-list>
+                        <div class="criterion-row" th:each="criterion : ${teamRequest.skillCriteria}">
+                            <span class="type-badge type-badge--question">Вопрос</span>
+                            <input class="criterion-row__name" type="text" th:value="${criterion.name}" placeholder="Например: опыт с REST API">
+                            <input class="criterion-row__weight" type="number" min="1" max="20" th:value="${criterion.weight}" aria-label="Вес вопроса">
+                            <button class="ghost-button ghost-button--danger criterion-row__remove" type="button" data-remove-criterion>Удалить</button>
+                        </div>
+                    </div>
+                    <button class="ghost-button criterion-add-button" type="button" data-add-criterion>Добавить вопрос</button>
+                    <small class="field-error" th:if="${#fields.hasErrors('skillRequirements')}" th:errors="*{skillRequirements}"></small>
+                </div>
+
+                <label class="field">
+                    <span>Проходной балл</span>
+                    <input type="number" min="1" th:field="*{skillPassingScore}">
+                    <small class="field-error" th:if="${#fields.hasErrors('skillPassingScore')}" th:errors="*{skillPassingScore}"></small>
+                </label>
+
+                <label class="field">
+                    <span>Формат вовлечения</span>
+                    <input type="text" th:field="*{commitmentLabel}">
+                    <small class="field-error" th:if="${#fields.hasErrors('commitmentLabel')}" th:errors="*{commitmentLabel}"></small>
+                </label>
+
+                <label class="field">
+                    <span>Мест</span>
+                    <input type="number" min="1" th:field="*{requestedSlots}">
+                    <small class="field-error" th:if="${#fields.hasErrors('requestedSlots')}" th:errors="*{requestedSlots}"></small>
+                </label>
+
+                <label class="field">
+                    <span>Статус</span>
+                    <select th:field="*{status}">
+                        <option th:each="status : ${statuses}" th:value="${status}" th:text="${status.label}">Открыт набор</option>
+                    </select>
+                    <small class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></small>
+                </label>
+
+                <input type="hidden" th:field="*{placement}">
+
+                <label class="field">
+                    <span>Текст кнопки</span>
+                    <input type="text" th:field="*{buttonLabel}">
+                    <small class="field-error" th:if="${#fields.hasErrors('buttonLabel')}" th:errors="*{buttonLabel}"></small>
+                </label>
+
+                <label class="field">
+                    <span>Поле мессенджера в заявке</span>
+                    <input type="text" th:field="*{messengerLabel}" placeholder="Telegram, Discord, VK, WhatsApp">
+                    <small class="field-error" th:if="${#fields.hasErrors('messengerLabel')}" th:errors="*{messengerLabel}"></small>
+                </label>
+
+                <div class="field field--wide experience-builder selection-builder selection-builder--experience">
+                    <span class="builder-heading"><span class="type-badge type-badge--experience">Опыт</span> Варианты уровня опыта</span>
+                    <label class="inline-toggle">
+                        <input type="checkbox" th:field="*{experienceLevelEnabled}">
+                        <span>Показывать поле опыта в заявке</span>
+                        <span class="field-help" tabindex="0" data-tooltip="Если выключено, кандидат не увидит поле опыта. Если включено, он выберет один вариант из списка ниже.">?</span>
+                    </label>
+                    <input type="hidden" th:field="*{experienceLevelOptions}" data-experience-values>
+                    <div class="experience-list" data-experience-list>
+                        <div class="experience-row" th:each="option : ${teamRequest.experienceLevelOptionList}">
+                            <span class="type-badge type-badge--experience">Опыт</span>
+                            <input class="experience-row__name" type="text" th:value="${option}" placeholder="Например: начинающий, уверенный, эксперт">
+                            <button class="ghost-button ghost-button--danger experience-row__remove" type="button" data-remove-experience>Удалить</button>
+                        </div>
+                    </div>
+                    <button class="ghost-button experience-add-button" type="button" data-add-experience>Добавить вариант</button>
+                    <small class="field-error" th:if="${#fields.hasErrors('experienceLevelOptions')}" th:errors="*{experienceLevelOptions}"></small>
+                </div>
+
+                <label class="field">
+                    <span class="field__label">
+                        Подсказка портфолио
+                        <span class="field-help" tabindex="0" data-tooltip="Этот текст кандидат увидит внутри поля «Портфолио». Укажите, что нужно приложить: GitHub, Behance, демо, архив работ или другой формат.">?</span>
+                    </span>
+                    <input type="text" th:field="*{portfolioPlaceholder}" placeholder="GitHub, Behance, демо...">
+                    <small class="field-error" th:if="${#fields.hasErrors('portfolioPlaceholder')}" th:errors="*{portfolioPlaceholder}"></small>
+                </label>
+
+                <label class="field field--toggle field--wide">
+                    <span class="field__label">
+                        Восстановление статуса по email
+                        <span class="field-help" tabindex="0" data-tooltip="Если включено, кандидат сможет найти статус последней заявки по email, даже если cookie с номером заявки потерялись.">?</span>
+                    </span>
+                    <input type="checkbox" th:field="*{statusRecoveryByEmailEnabled}">
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button class="primary-button" type="submit">Сохранить изменения</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="content-card">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Отклики кандидатов</p>
+                <h2>Входящие заявки</h2>
+            </div>
+            <strong class="counter-badge" th:text="${#lists.size(applications)}">0</strong>
+        </div>
+
+        <div class="application-list" th:if="${!#lists.isEmpty(applications)}">
+            <article class="application-card" th:each="candidateApplication : ${applications}" th:classappend="${candidateApplication.skillFilterCardModifier}">
+                <div class="application-card__header">
+                    <div>
+                        <h3 th:text="${candidateApplication.fullName}">Имя кандидата</h3>
+                        <p th:text="${candidateApplication.experienceLevel}">Middle</p>
+                    </div>
+                    <span th:text="${candidateApplication.createdAtLabel}">07.06.2026 22:00</span>
+                </div>
+
+                <div class="application-card__meta">
+                    <span th:text="${candidateApplication.email}">mail@example.com</span>
+                    <span th:text="${candidateApplication.messengerContactLabel}">Telegram</span>
+                    <a class="text-link" th:if="${!#strings.isEmpty(candidateApplication.portfolioUrl)}" th:href="${candidateApplication.portfolioUrl}" target="_blank" rel="noreferrer">Портфолио</a>
+                </div>
+
+                <div class="skill-result">
+                    <span th:text="${candidateApplication.skillFilterLabel}">Прошла фильтр</span>
+                    <strong th:text="${candidateApplication.skillScoreLabel}">0 / 45</strong>
+                </div>
+
+                <div class="application-status-panel">
+                    <span th:class="${candidateApplication.statusPillClass}" th:text="${candidateApplication.statusLabel}">На рассмотрении</span>
+                    <form class="application-status-actions"
+                          th:action="${candidateApplication.leadStatusUpdatePath}"
+                          method="post">
+                        <button class="ghost-button" type="submit" name="status" value="PENDING">На рассмотрении</button>
+                        <button class="ghost-button" type="submit" name="status" value="ACCEPTED">Принять</button>
+                        <button class="ghost-button ghost-button--danger" type="submit" name="status" value="REJECTED">Отклонить</button>
+                    </form>
+                    <form class="application-delete-action"
+                          th:if="${candidateApplication.deletableByLead}"
+                          th:action="${candidateApplication.leadDeletePath}"
+                          method="post">
+                        <button class="ghost-button ghost-button--danger" type="submit">Удалить заявку</button>
+                    </form>
+                </div>
+
+                <p class="skill-details" th:if="${!#strings.isEmpty(candidateApplication.skillScores)}" th:text="${candidateApplication.skillScores}">Java: 8/10 x2</p>
+
+                <p th:text="${candidateApplication.motivation}">Мотивация кандидата.</p>
+            </article>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(applications)}">
+            Пока заявок нет. После первого отклика карточки кандидатов появятся здесь.
+        </div>
+    </section>
+</main>
+
+<script>
+    (() => {
+        const form = document.querySelector('[data-skill-form]');
+        const criterionList = document.querySelector('[data-criterion-list]');
+        const criterionInput = document.querySelector('[data-skill-requirements]');
+        const criterionAddButton = document.querySelector('[data-add-criterion]');
+        const stackList = document.querySelector('[data-stack-list]');
+        const stackInput = document.querySelector('[data-stack-values]');
+        const stackAddButton = document.querySelector('[data-add-stack]');
+        const experienceList = document.querySelector('[data-experience-list]');
+        const experienceInput = document.querySelector('[data-experience-values]');
+        const experienceAddButton = document.querySelector('[data-add-experience]');
+
+        if (!form || !criterionList || !criterionInput || !criterionAddButton || !stackList || !stackInput || !stackAddButton || !experienceList || !experienceInput || !experienceAddButton) {
+            return;
+        }
+
+        const sanitizeName = (value) => value.trim().replace(/[,:]/g, ' ').replace(/\s+/g, ' ');
+        const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (char) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            "'": '&#39;',
+            '"': '&quot;'
+        }[char]));
+
+        const createCriterionRow = (name = '', weight = 1) => {
+            const row = document.createElement('div');
+            row.className = 'criterion-row';
+            row.innerHTML = `
+                <span class="type-badge type-badge--question">Вопрос</span>
+                <input class="criterion-row__name" type="text" placeholder="Например: понимание микросервисов" value="${escapeHtml(name)}">
+                <input class="criterion-row__weight" type="number" min="1" max="20" aria-label="Вес вопроса" value="${Number(weight) || 1}">
+                <button class="ghost-button ghost-button--danger criterion-row__remove" type="button" data-remove-criterion>Удалить</button>
+            `;
+            criterionList.appendChild(row);
+        };
+
+        const createStackRow = (name = '') => {
+            const row = document.createElement('div');
+            row.className = 'stack-row';
+            row.innerHTML = `
+                <span class="type-badge type-badge--stack">Стек</span>
+                <input class="stack-row__name" type="text" placeholder="Например: Java" value="${escapeHtml(name)}">
+                <button class="ghost-button ghost-button--danger stack-row__remove" type="button" data-remove-stack>Удалить</button>
+            `;
+            stackList.appendChild(row);
+        };
+
+        const createExperienceRow = (name = '') => {
+            const row = document.createElement('div');
+            row.className = 'experience-row';
+            row.innerHTML = `
+                <span class="type-badge type-badge--experience">Опыт</span>
+                <input class="experience-row__name" type="text" placeholder="Например: начинающий, уверенный, эксперт" value="${escapeHtml(name)}">
+                <button class="ghost-button ghost-button--danger experience-row__remove" type="button" data-remove-experience>Удалить</button>
+            `;
+            experienceList.appendChild(row);
+        };
+
+        const syncCriteria = () => {
+            criterionInput.value = Array.from(criterionList.querySelectorAll('.criterion-row'))
+                .map((row) => {
+                    const name = sanitizeName(row.querySelector('.criterion-row__name').value);
+                    const weight = Math.max(1, Number.parseInt(row.querySelector('.criterion-row__weight').value, 10) || 1);
+                    return name ? `${name}:${weight}` : '';
+                })
+                .filter(Boolean)
+                .join(', ');
+        };
+
+        const syncStacks = () => {
+            stackInput.value = Array.from(stackList.querySelectorAll('.stack-row__name'))
+                .map((input) => sanitizeName(input.value))
+                .filter(Boolean)
+                .join(', ');
+        };
+
+        const syncExperienceOptions = () => {
+            experienceInput.value = Array.from(experienceList.querySelectorAll('.experience-row__name'))
+                .map((input) => sanitizeName(input.value))
+                .filter(Boolean)
+                .join(', ');
+        };
+
+        criterionAddButton.addEventListener('click', () => createCriterionRow());
+        stackAddButton.addEventListener('click', () => createStackRow());
+        experienceAddButton.addEventListener('click', () => createExperienceRow());
+
+        criterionList.addEventListener('click', (event) => {
+            if (event.target.matches('[data-remove-criterion]')) {
+                event.target.closest('.criterion-row').remove();
+            }
+        });
+
+        stackList.addEventListener('click', (event) => {
+            if (event.target.matches('[data-remove-stack]')) {
+                event.target.closest('.stack-row').remove();
+            }
+        });
+
+        experienceList.addEventListener('click', (event) => {
+            if (event.target.matches('[data-remove-experience]')) {
+                event.target.closest('.experience-row').remove();
+            }
+        });
+
+        form.addEventListener('submit', () => {
+            syncStacks();
+            syncCriteria();
+            syncExperienceOptions();
+        });
+
+        if (!criterionList.querySelector('.criterion-row')) {
+            createCriterionRow();
+        }
+        if (!stackList.querySelector('.stack-row')) {
+            createStackRow();
+        }
+        if (!experienceList.querySelector('.experience-row')) {
+            createExperienceRow();
+        }
+    })();
+</script>
+</body>
+</html>
