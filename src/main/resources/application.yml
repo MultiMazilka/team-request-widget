@@ -1,0 +1,26 @@
+app:
+  seed:
+    enabled: true
+    slug: demo-widget
+    embed-page-path: /pages/widget-demo.html
+    lead-api-key: ${DEMO_WIDGET_LEAD_API_KEY:demo-widget-lead-key}
+    product-name: "Демо виджета"
+    product-tagline: "Краткая демонстрационная страница, показывающая, как embedded-виджет выглядит на обычном сайте."
+    team-name: "Демо-команда"
+    request-title: "Демонстрационный запрос команды"
+    request-summary: "Этот запрос нужен только для знакомства с работой виджета и панели тимлида."
+    product-description: "Это демонстрационная страница сайта с подключенным виджетом. Виджет показывает статус запроса команды, открывает форму заявки, сохраняет отклики и дает тимлиду доступ к управлению через маленькую шестеренку."
+    request-details: "После проверки сценария эту страницу можно удалить или заменить реальной страницей сайта. Для работы системы достаточно оставить script-snippet виджета на нужной странице."
+    technology-stack: "Java 21, Spring Boot, Thymeleaf, Gradle, MySQL, Docker"
+    skill-requirements: "Java:2, Spring Boot:2, Thymeleaf:1, MySQL:1"
+    skill-passing-score: 45
+    product-stage: "MVP / пилот"
+    commitment-label: "10-15 часов в неделю"
+    requested-slots: 1
+    status: OPEN
+    button-label: "Перейти к заявке"
+    messenger-label: "MAX"
+    portfolio-placeholder: "https://github.com/username"
+    experience-level-enabled: true
+    experience-level-options: "Junior, Junior+ / Middle-, Middle, Middle+ / Senior"
+    status-recovery-by-email-enabled: true
