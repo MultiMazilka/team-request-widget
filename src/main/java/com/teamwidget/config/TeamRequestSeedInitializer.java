@@ -2,7 +2,6 @@ package com.teamwidget.config;
 
 import com.teamwidget.model.TeamRequest;
 import com.teamwidget.repository.TeamRequestRepository;
-import com.teamwidget.util.TextEncodingSupport;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -31,65 +30,59 @@ public class TeamRequestSeedInitializer implements CommandLineRunner {
 
     private void createSeedRequest() {
         TeamRequest teamRequest = new TeamRequest();
-        teamRequest.setSlug(text(seedProperties.getSlug()));
-        teamRequest.setEmbedPagePath(text(seedProperties.getEmbedPagePath()));
-        teamRequest.setLeadApiKey(text(seedProperties.getLeadApiKey()));
-        teamRequest.setProductName(text(seedProperties.getProductName()));
-        teamRequest.setProductTagline(text(seedProperties.getProductTagline()));
-        teamRequest.setTeamName(text(seedProperties.getTeamName()));
-        teamRequest.setRequestTitle(text(seedProperties.getRequestTitle()));
-        teamRequest.setRequestSummary(text(seedProperties.getRequestSummary()));
-        teamRequest.setProductDescription(text(seedProperties.getProductDescription()));
-        teamRequest.setRequestDetails(text(seedProperties.getRequestDetails()));
-        teamRequest.setTechnologyStack(text(seedProperties.getTechnologyStack()));
-        teamRequest.setSkillRequirements(text(seedProperties.getSkillRequirements()));
+        teamRequest.setSlug(seedProperties.getSlug());
+        teamRequest.setEmbedPagePath(seedProperties.getEmbedPagePath());
+        teamRequest.setLeadApiKey(seedProperties.getLeadApiKey());
+        teamRequest.setProductName(seedProperties.getProductName());
+        teamRequest.setProductTagline(seedProperties.getProductTagline());
+        teamRequest.setTeamName(seedProperties.getTeamName());
+        teamRequest.setRequestTitle(seedProperties.getRequestTitle());
+        teamRequest.setRequestSummary(seedProperties.getRequestSummary());
+        teamRequest.setProductDescription(seedProperties.getProductDescription());
+        teamRequest.setRequestDetails(seedProperties.getRequestDetails());
+        teamRequest.setTechnologyStack(seedProperties.getTechnologyStack());
+        teamRequest.setSkillRequirements(seedProperties.getSkillRequirements());
         teamRequest.setSkillPassingScore(seedProperties.getSkillPassingScore());
-        teamRequest.setProductStage(text(seedProperties.getProductStage()));
-        teamRequest.setCommitmentLabel(text(seedProperties.getCommitmentLabel()));
+        teamRequest.setProductStage(seedProperties.getProductStage());
+        teamRequest.setCommitmentLabel(seedProperties.getCommitmentLabel());
         teamRequest.setRequestedSlots(seedProperties.getRequestedSlots());
         teamRequest.setStatus(seedProperties.getStatus());
-        teamRequest.setPlacement(seedProperties.getPlacement());
-        teamRequest.setButtonLabel(text(seedProperties.getButtonLabel()));
-        teamRequest.setMessengerLabel(text(seedProperties.getMessengerLabel()));
-        teamRequest.setPortfolioPlaceholder(text(seedProperties.getPortfolioPlaceholder()));
+        teamRequest.setButtonLabel(seedProperties.getButtonLabel());
+        teamRequest.setMessengerLabel(seedProperties.getMessengerLabel());
+        teamRequest.setPortfolioPlaceholder(seedProperties.getPortfolioPlaceholder());
         teamRequest.setExperienceLevelEnabled(seedProperties.isExperienceLevelEnabled());
-        teamRequest.setExperienceLevelOptions(text(seedProperties.getExperienceLevelOptions()));
+        teamRequest.setExperienceLevelOptions(seedProperties.getExperienceLevelOptions());
         teamRequest.setStatusRecoveryByEmailEnabled(seedProperties.isStatusRecoveryByEmailEnabled());
         repository.save(teamRequest);
     }
 
     private void updateRegisteredWidgetSettings(TeamRequest teamRequest) {
-        teamRequest.setEmbedPagePath(text(seedProperties.getEmbedPagePath()));
-        teamRequest.setLeadApiKey(text(seedProperties.getLeadApiKey()));
-        teamRequest.setTeamName(text(seedProperties.getTeamName()));
-        teamRequest.setPlacement(seedProperties.getPlacement());
+        teamRequest.setEmbedPagePath(seedProperties.getEmbedPagePath());
+        teamRequest.setLeadApiKey(seedProperties.getLeadApiKey());
+        teamRequest.setTeamName(seedProperties.getTeamName());
         updateSeedContent(teamRequest);
         repository.save(teamRequest);
     }
 
     private void updateSeedContent(TeamRequest teamRequest) {
-        teamRequest.setProductName(text(seedProperties.getProductName()));
-        teamRequest.setProductTagline(text(seedProperties.getProductTagline()));
-        teamRequest.setRequestTitle(text(seedProperties.getRequestTitle()));
-        teamRequest.setRequestSummary(text(seedProperties.getRequestSummary()));
-        teamRequest.setProductDescription(text(seedProperties.getProductDescription()));
-        teamRequest.setRequestDetails(text(seedProperties.getRequestDetails()));
-        teamRequest.setTechnologyStack(text(seedProperties.getTechnologyStack()));
-        teamRequest.setSkillRequirements(text(seedProperties.getSkillRequirements()));
+        teamRequest.setProductName(seedProperties.getProductName());
+        teamRequest.setProductTagline(seedProperties.getProductTagline());
+        teamRequest.setRequestTitle(seedProperties.getRequestTitle());
+        teamRequest.setRequestSummary(seedProperties.getRequestSummary());
+        teamRequest.setProductDescription(seedProperties.getProductDescription());
+        teamRequest.setRequestDetails(seedProperties.getRequestDetails());
+        teamRequest.setTechnologyStack(seedProperties.getTechnologyStack());
+        teamRequest.setSkillRequirements(seedProperties.getSkillRequirements());
         teamRequest.setSkillPassingScore(seedProperties.getSkillPassingScore());
-        teamRequest.setProductStage(text(seedProperties.getProductStage()));
-        teamRequest.setCommitmentLabel(text(seedProperties.getCommitmentLabel()));
+        teamRequest.setProductStage(seedProperties.getProductStage());
+        teamRequest.setCommitmentLabel(seedProperties.getCommitmentLabel());
         teamRequest.setRequestedSlots(seedProperties.getRequestedSlots());
         teamRequest.setStatus(seedProperties.getStatus());
-        teamRequest.setButtonLabel(text(seedProperties.getButtonLabel()));
-        teamRequest.setMessengerLabel(text(seedProperties.getMessengerLabel()));
-        teamRequest.setPortfolioPlaceholder(text(seedProperties.getPortfolioPlaceholder()));
+        teamRequest.setButtonLabel(seedProperties.getButtonLabel());
+        teamRequest.setMessengerLabel(seedProperties.getMessengerLabel());
+        teamRequest.setPortfolioPlaceholder(seedProperties.getPortfolioPlaceholder());
         teamRequest.setExperienceLevelEnabled(seedProperties.isExperienceLevelEnabled());
-        teamRequest.setExperienceLevelOptions(text(seedProperties.getExperienceLevelOptions()));
+        teamRequest.setExperienceLevelOptions(seedProperties.getExperienceLevelOptions());
         teamRequest.setStatusRecoveryByEmailEnabled(seedProperties.isStatusRecoveryByEmailEnabled());
-    }
-
-    private String text(String value) {
-        return TextEncodingSupport.repairMojibake(value);
     }
 }

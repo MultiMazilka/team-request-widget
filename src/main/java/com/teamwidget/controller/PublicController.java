@@ -1,6 +1,7 @@
 package com.teamwidget.controller;
 
 import com.teamwidget.model.TeamRequest;
+import com.teamwidget.service.ApplicationFormValidator;
 import com.teamwidget.service.CandidateApplicationService;
 import com.teamwidget.service.TeamRequestService;
 import com.teamwidget.web.ApplicationForm;
@@ -21,10 +22,16 @@ public class PublicController {
 
     private final TeamRequestService teamRequestService;
     private final CandidateApplicationService candidateApplicationService;
+    private final ApplicationFormValidator applicationFormValidator;
 
-    public PublicController(TeamRequestService teamRequestService, CandidateApplicationService candidateApplicationService) {
+    public PublicController(
+            TeamRequestService teamRequestService,
+            CandidateApplicationService candidateApplicationService,
+            ApplicationFormValidator applicationFormValidator
+    ) {
         this.teamRequestService = teamRequestService;
         this.candidateApplicationService = candidateApplicationService;
+        this.applicationFormValidator = applicationFormValidator;
     }
 
     @GetMapping("/")
@@ -32,21 +39,10 @@ public class PublicController {
         return "redirect:/pages/widget-demo.html";
     }
 
-    @GetMapping("/products/{slug}")
-    public String productPage(@PathVariable String slug, Model model) {
-        TeamRequest teamRequest = teamRequestService.getBySlug(slug);
-        return productPage(teamRequest, model);
-    }
-
     @GetMapping("/pages/{pageName}.html")
     public String embeddedPage(@PathVariable String pageName, Model model) {
         TeamRequest teamRequest = teamRequestService.getByEmbedPagePath("/pages/" + pageName + ".html");
-        return productPage(teamRequest, model);
-    }
-
-    private String productPage(TeamRequest teamRequest, Model model) {
         model.addAttribute("teamRequest", teamRequest);
-        model.addAttribute("applicationCount", candidateApplicationService.countForRequest(teamRequest));
         return "product-page";
     }
 
@@ -67,7 +63,7 @@ public class PublicController {
             RedirectAttributes redirectAttributes
     ) {
         TeamRequest teamRequest = teamRequestService.getBySlug(slug);
-        validateExperienceLevel(teamRequest, applicationForm, bindingResult);
+        applicationFormValidator.validateExperienceLevel(teamRequest, applicationForm, bindingResult);
         if (bindingResult.hasErrors()) {
             model.addAttribute("teamRequest", teamRequest);
             return "application-form";
@@ -83,21 +79,5 @@ public class PublicController {
         TeamRequest teamRequest = teamRequestService.getBySlug(slug);
         model.addAttribute("teamRequest", teamRequest);
         return "application-success";
-    }
-
-    private void validateExperienceLevel(TeamRequest teamRequest, ApplicationForm applicationForm, BindingResult bindingResult) {
-        if (!teamRequest.isExperienceLevelEnabled()) {
-            return;
-        }
-
-        String experienceLevel = applicationForm.getExperienceLevel();
-        if (experienceLevel == null || experienceLevel.isBlank()) {
-            bindingResult.rejectValue("experienceLevel", "experienceLevel.required", "Выберите уровень опыта.");
-            return;
-        }
-
-        if (!teamRequest.getExperienceLevelOptionList().contains(experienceLevel)) {
-            bindingResult.rejectValue("experienceLevel", "experienceLevel.invalid", "Выберите вариант из списка.");
-        }
     }
 }

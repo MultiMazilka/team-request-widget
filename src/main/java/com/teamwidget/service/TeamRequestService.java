@@ -2,7 +2,6 @@ package com.teamwidget.service;
 
 import com.teamwidget.model.TeamRequest;
 import com.teamwidget.repository.TeamRequestRepository;
-import com.teamwidget.util.TextEncodingSupport;
 import com.teamwidget.web.AdminWidgetRegistrationRequest;
 import com.teamwidget.web.TeamRequestForm;
 import org.springframework.http.HttpStatus;
@@ -37,14 +36,14 @@ public class TeamRequestService {
             fillDefaultWidgetContent(teamRequest, request);
         }
 
-        teamRequest.setTeamName(text(request.getTeamName()).trim());
-        teamRequest.setLeadApiKey(text(request.getLeadApiKey()).trim());
-        teamRequest.setEmbedPagePath(defaultIfBlank(text(request.getEmbedPagePath()), "/embedded/" + teamRequest.getSlug()));
+        teamRequest.setTeamName(request.getTeamName().trim());
+        teamRequest.setLeadApiKey(request.getLeadApiKey().trim());
+        teamRequest.setEmbedPagePath(defaultIfBlank(request.getEmbedPagePath(), "/embedded/" + teamRequest.getSlug()));
         if (!isBlank(request.getProductName())) {
-            teamRequest.setProductName(text(request.getProductName()).trim());
+            teamRequest.setProductName(request.getProductName().trim());
         }
         if (!isBlank(request.getProductTagline())) {
-            teamRequest.setProductTagline(text(request.getProductTagline()).trim());
+            teamRequest.setProductTagline(request.getProductTagline().trim());
         }
         return teamRequestRepository.save(teamRequest);
     }
@@ -64,7 +63,6 @@ public class TeamRequestService {
         requestForm.setCommitmentLabel(teamRequest.getCommitmentLabel());
         requestForm.setRequestedSlots(teamRequest.getRequestedSlots());
         requestForm.setStatus(teamRequest.getStatus());
-        requestForm.setPlacement(teamRequest.getPlacement());
         requestForm.setButtonLabel(teamRequest.getButtonLabel());
         requestForm.setMessengerLabel(teamRequest.getMessengerLabel());
         requestForm.setPortfolioPlaceholder(teamRequest.getPortfolioPlaceholder());
@@ -74,33 +72,32 @@ public class TeamRequestService {
     }
 
     public TeamRequest update(TeamRequest teamRequest, TeamRequestForm requestForm) {
-        teamRequest.setProductName(text(requestForm.getProductName()));
-        teamRequest.setProductTagline(text(requestForm.getProductTagline()));
-        teamRequest.setRequestTitle(text(requestForm.getRequestTitle()));
-        teamRequest.setRequestSummary(text(requestForm.getRequestSummary()));
-        teamRequest.setProductDescription(text(requestForm.getProductDescription()));
-        teamRequest.setRequestDetails(text(requestForm.getRequestDetails()));
-        teamRequest.setTechnologyStack(text(requestForm.getTechnologyStack()));
-        teamRequest.setSkillRequirements(text(requestForm.getSkillRequirements()));
+        teamRequest.setProductName(requestForm.getProductName());
+        teamRequest.setProductTagline(requestForm.getProductTagline());
+        teamRequest.setRequestTitle(requestForm.getRequestTitle());
+        teamRequest.setRequestSummary(requestForm.getRequestSummary());
+        teamRequest.setProductDescription(requestForm.getProductDescription());
+        teamRequest.setRequestDetails(requestForm.getRequestDetails());
+        teamRequest.setTechnologyStack(requestForm.getTechnologyStack());
+        teamRequest.setSkillRequirements(requestForm.getSkillRequirements());
         teamRequest.setSkillPassingScore(requestForm.getSkillPassingScore());
-        teamRequest.setProductStage(text(requestForm.getProductStage()));
-        teamRequest.setCommitmentLabel(text(requestForm.getCommitmentLabel()));
+        teamRequest.setProductStage(requestForm.getProductStage());
+        teamRequest.setCommitmentLabel(requestForm.getCommitmentLabel());
         teamRequest.setRequestedSlots(requestForm.getRequestedSlots());
         teamRequest.setStatus(requestForm.getStatus());
-        teamRequest.setPlacement(requestForm.getPlacement());
-        teamRequest.setButtonLabel(text(requestForm.getButtonLabel()));
-        teamRequest.setMessengerLabel(text(requestForm.getMessengerLabel()));
-        teamRequest.setPortfolioPlaceholder(text(requestForm.getPortfolioPlaceholder()));
+        teamRequest.setButtonLabel(requestForm.getButtonLabel());
+        teamRequest.setMessengerLabel(requestForm.getMessengerLabel());
+        teamRequest.setPortfolioPlaceholder(requestForm.getPortfolioPlaceholder());
         teamRequest.setExperienceLevelEnabled(requestForm.getExperienceLevelEnabled());
-        teamRequest.setExperienceLevelOptions(text(requestForm.getExperienceLevelOptions()));
+        teamRequest.setExperienceLevelOptions(requestForm.getExperienceLevelOptions());
         teamRequest.setStatusRecoveryByEmailEnabled(requestForm.getStatusRecoveryByEmailEnabled());
         return teamRequestRepository.save(teamRequest);
     }
 
     private void fillDefaultWidgetContent(TeamRequest teamRequest, AdminWidgetRegistrationRequest request) {
-        String productName = defaultIfBlank(text(request.getProductName()), text(request.getTeamName()));
+        String productName = defaultIfBlank(request.getProductName(), request.getTeamName());
         teamRequest.setProductName(productName);
-        teamRequest.setProductTagline(defaultIfBlank(text(request.getProductTagline()), "Командный виджет набора кандидатов"));
+        teamRequest.setProductTagline(defaultIfBlank(request.getProductTagline(), "Командный виджет набора кандидатов"));
         teamRequest.setRequestTitle("Открыт набор в команду");
         teamRequest.setRequestSummary("Команда принимает заявки кандидатов через embedded-виджет.");
         teamRequest.setProductDescription("Администратор сайта зарегистрировал виджет для команды. Тимлид может уточнить описание в панели управления.");
@@ -129,9 +126,5 @@ public class TeamRequestService {
 
     private boolean isBlank(String value) {
         return value == null || value.isBlank();
-    }
-
-    private String text(String value) {
-        return TextEncodingSupport.repairMojibake(value);
     }
 }

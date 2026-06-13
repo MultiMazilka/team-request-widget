@@ -1,7 +1,6 @@
 package com.teamwidget.web;
 
 import com.teamwidget.model.RequestStatus;
-import com.teamwidget.model.RequestPlacement;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -63,9 +62,6 @@ public class TeamRequestForm {
 
     @NotNull(message = "Выберите статус.")
     private RequestStatus status;
-
-    @NotNull(message = "Выберите формат размещения.")
-    private RequestPlacement placement;
 
     @NotBlank(message = "Укажите подпись кнопки.")
     @Size(max = 120, message = "Подпись кнопки слишком длинная.")
@@ -200,14 +196,6 @@ public class TeamRequestForm {
 
     public void setStatus(RequestStatus status) {
         this.status = status;
-    }
-
-    public RequestPlacement getPlacement() {
-        return placement;
-    }
-
-    public void setPlacement(RequestPlacement placement) {
-        this.placement = placement;
     }
 
     public String getButtonLabel() {

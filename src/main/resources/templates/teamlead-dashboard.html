@@ -157,8 +157,6 @@
                     <small class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></small>
                 </label>
 
-                <input type="hidden" th:field="*{placement}">
-
                 <label class="field">
                     <span>Текст кнопки</span>
                     <input type="text" th:field="*{buttonLabel}">

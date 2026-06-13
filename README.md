@@ -28,15 +28,24 @@
 CREATE DATABASE recruitment_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-2. Укажите подключение к MySQL в `src/main/resources/application.properties` или через переменные окружения, если вынесете настройки в профиль/окружение.
+2. Перед запуском задайте переменные окружения для БД и admin API key.
 
-Базовые параметры в проекте:
+Пример для Bash:
 
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/recruitment_db?useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci&useSSL=false&serverTimezone=UTC
-spring.datasource.username=root
-spring.datasource.password=your-password
-ADMIN_API_KEY=change-me-admin-key
+```bash
+export SPRING_DATASOURCE_URL='jdbc:mysql://localhost:3306/recruitment_db?useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci&useSSL=false&serverTimezone=UTC'
+export SPRING_DATASOURCE_USERNAME='root'
+export SPRING_DATASOURCE_PASSWORD='your-password'
+export ADMIN_API_KEY='replace-with-secure-admin-key'
+```
+
+Пример для PowerShell:
+
+```powershell
+$env:SPRING_DATASOURCE_URL='jdbc:mysql://localhost:3306/recruitment_db?useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci&useSSL=false&serverTimezone=UTC'
+$env:SPRING_DATASOURCE_USERNAME='root'
+$env:SPRING_DATASOURCE_PASSWORD='your-password'
+$env:ADMIN_API_KEY='replace-with-secure-admin-key'
 ```
 
 3. Запустите приложение:
@@ -71,7 +80,7 @@ docker build -t team-request-widget .
 docker run -d --name team-request-widget \
   -p 8080:8080 \
   -e SERVER_PORT=8080 \
-  -e ADMIN_API_KEY=change-me-admin-key \
+  -e ADMIN_API_KEY='replace-with-secure-admin-key' \
   -e SPRING_DATASOURCE_URL='jdbc:mysql://host.docker.internal:3306/recruitment_db?useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci&useSSL=false&serverTimezone=UTC' \
   -e SPRING_DATASOURCE_USERNAME=root \
   -e SPRING_DATASOURCE_PASSWORD=your-password \
@@ -114,7 +123,7 @@ java -jar build/libs/team-request-widget-0.0.1-SNAPSHOT.jar
 ```bash
 curl -X POST http://localhost:8080/api/admin/widgets \
   -H "Content-Type: application/json" \
-  -H "X-Admin-Api-Key: change-me-admin-key" \
+  -H "X-Admin-Api-Key: replace-with-secure-admin-key" \
   -d '{
     "slug": "backend-team",
     "teamName": "Backend Team",
@@ -150,6 +159,6 @@ Seed нужен только для демонстрационного видж�
 app.seed.enabled=true
 app.seed.slug=demo-widget
 app.seed.team-name=Демо-команда
-app.seed.lead-api-key=${DEMO_WIDGET_LEAD_API_KEY:change-me-teamlead-key}
+app.seed.lead-api-key=${DEMO_WIDGET_LEAD_API_KEY:demo-widget-lead-key}
 app.seed.embed-page-path=/pages/widget-demo.html
 ```

@@ -9,8 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface CandidateApplicationRepository extends JpaRepository<CandidateApplication, Long> {
 
-    long countByTeamRequest(TeamRequest teamRequest);
-
     @EntityGraph(attributePaths = "teamRequest")
     List<CandidateApplication> findAllByTeamRequestOrderByCreatedAtDesc(TeamRequest teamRequest);
 

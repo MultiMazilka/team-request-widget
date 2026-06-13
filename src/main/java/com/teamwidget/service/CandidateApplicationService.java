@@ -38,10 +38,6 @@ public class CandidateApplicationService {
         return candidateApplicationRepository.save(application);
     }
 
-    public long countForRequest(TeamRequest teamRequest) {
-        return candidateApplicationRepository.countByTeamRequest(teamRequest);
-    }
-
     public List<CandidateApplication> findApplications(TeamRequest teamRequest) {
         return candidateApplicationRepository.findAllByTeamRequestOrderByCreatedAtDesc(teamRequest);
     }

@@ -75,10 +75,6 @@ public class TeamRequest {
     @Column(nullable = false, length = 40)
     private RequestStatus status = RequestStatus.OPEN;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 40, columnDefinition = "VARCHAR(40) DEFAULT 'EMBEDDED'")
-    private RequestPlacement placement = RequestPlacement.EMBEDDED;
-
     @Column(nullable = false, length = 120)
     private String buttonLabel = "Откликнуться";
 
@@ -281,14 +277,6 @@ public class TeamRequest {
 
     public void setStatus(RequestStatus status) {
         this.status = status;
-    }
-
-    public RequestPlacement getPlacement() {
-        return placement == null ? RequestPlacement.EMBEDDED : placement;
-    }
-
-    public void setPlacement(RequestPlacement placement) {
-        this.placement = placement == null ? RequestPlacement.EMBEDDED : placement;
     }
 
     public String getButtonLabel() {

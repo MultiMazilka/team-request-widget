@@ -10,7 +10,6 @@ UPDATE team_requests SET embed_page_path = CONCAT('/pages/', slug, '.html') WHER
 UPDATE team_requests SET lead_api_key = 'change-me-teamlead-key' WHERE lead_api_key IS NULL OR lead_api_key = '';
 UPDATE team_requests SET skill_requirements = 'Java:2, Spring Boot:2, Thymeleaf:1, MySQL:1' WHERE skill_requirements IS NULL OR skill_requirements = '';
 UPDATE team_requests SET skill_passing_score = 45 WHERE skill_passing_score IS NULL;
-UPDATE team_requests SET placement = 'EMBEDDED' WHERE placement IS NULL OR placement = '' OR placement = 'FLOATING_WIDGET';
 UPDATE team_requests SET messenger_label = 'Telegram' WHERE messenger_label IS NULL OR messenger_label = '';
 UPDATE team_requests SET portfolio_placeholder = 'https://github.com/username' WHERE portfolio_placeholder IS NULL OR portfolio_placeholder = '';
 UPDATE team_requests SET experience_level_enabled = TRUE WHERE experience_level_enabled IS NULL;

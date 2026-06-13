@@ -1,7 +1,6 @@
 package com.teamwidget.config;
 
 import com.teamwidget.model.RequestStatus;
-import com.teamwidget.model.RequestPlacement;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "app.seed")
@@ -25,7 +24,6 @@ public class TeamRequestSeedProperties {
     private String commitmentLabel;
     private Integer requestedSlots;
     private RequestStatus status = RequestStatus.OPEN;
-    private RequestPlacement placement = RequestPlacement.EMBEDDED;
     private String buttonLabel;
     private String messengerLabel = "Telegram";
     private String portfolioPlaceholder = "https://github.com/username";
@@ -175,14 +173,6 @@ public class TeamRequestSeedProperties {
 
     public void setStatus(RequestStatus status) {
         this.status = status;
-    }
-
-    public RequestPlacement getPlacement() {
-        return placement;
-    }
-
-    public void setPlacement(RequestPlacement placement) {
-        this.placement = placement;
     }
 
     public String getButtonLabel() {
