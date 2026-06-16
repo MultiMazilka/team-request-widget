@@ -43,7 +43,7 @@ public class PublicController {
     public String embeddedPage(@PathVariable String pageName, Model model) {
         TeamRequest teamRequest = teamRequestService.getByEmbedPagePath("/pages/" + pageName + ".html");
         model.addAttribute("teamRequest", teamRequest);
-        return "product-page";
+        return "widget-demo";
     }
 
     @GetMapping("/requests/{slug}/apply")
