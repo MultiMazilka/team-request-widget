@@ -68,7 +68,7 @@ http://localhost:8080/pages/widget-demo.html
 
 ## Docker-развертывание
 
-Этот вариант подходит для сервера, где основной сайт уже работает через Apache на хосте. В Docker запускаются только приложение и MySQL, а Apache проксирует маршруты виджета на `127.0.0.1:8080`.
+Этот вариант подходит для сервера, где основной сайт уже работает на хосте через Apache или Nginx. В Docker запускаются только приложение и MySQL, а веб-сервер хоста проксирует маршруты виджета на `127.0.0.1:8080`.
 
 1. Склонируйте проект на сервер:
 
@@ -132,11 +132,98 @@ sudo apache2ctl configtest
 sudo systemctl reload apache2
 ```
 
-6. В HTML-страницу существующего сайта вставьте snippet:
+Если сайт работает через Nginx, добавьте в `server`-блок:
+
+```nginx
+location = /widgets.embed.js {
+    proxy_pass http://127.0.0.1:8080/widgets.embed.js;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+location /api/widgets/ {
+    proxy_pass http://127.0.0.1:8080/api/widgets/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+location = /api/admin/widgets {
+    proxy_pass http://127.0.0.1:8080/api/admin/widgets;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+location /lead/ {
+    proxy_pass http://127.0.0.1:8080/lead/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+location /requests/ {
+    proxy_pass http://127.0.0.1:8080/requests/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+location /pages/ {
+    proxy_pass http://127.0.0.1:8080/pages/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+location /css/ {
+    proxy_pass http://127.0.0.1:8080/css/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+Проверка Nginx:
+
+```bash
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+6. Зарегистрируйте реальный виджет через Admin API. Для главной страницы сайта укажите `embedPagePath` как `/`:
+
+```bash
+source .env
+
+curl -X POST https://example.com/api/admin/widgets \
+  -H "Content-Type: application/json" \
+  -H "X-Admin-Api-Key: $ADMIN_API_KEY" \
+  -d '{
+    "slug": "site-home",
+    "teamName": "Site Team",
+    "leadApiKey": "replace-with-teamlead-key",
+    "embedPagePath": "/",
+    "productName": "Site",
+    "productTagline": "Главная страница сайта"
+  }'
+```
+
+7. В HTML-страницу существующего сайта вставьте snippet из ответа API:
 
 ```html
-<script src="/widgets.embed.js" data-team-widget="demo-widget"></script>
+<script src="/widgets.embed.js" data-team-widget="site-home"></script>
 ```
+
+`demo-widget` используйте только для проверки установки. Для реальных страниц создавайте отдельные `slug`.
 
 Обновление с git:
 
@@ -146,6 +233,74 @@ docker compose up -d --build
 ```
 
 Данные MySQL хранятся в Docker volume `team-request-widget_mysql-data` и не удаляются при пересборке приложения.
+
+## Удаление demo-widget и `/pages/widget-demo.html`
+
+Демо-страница создается seed-виджетом `demo-widget`. Для production можно отключить seed и удалить уже созданную запись из MySQL-контейнера.
+
+1. В `.env` на сервере отключите seed:
+
+```env
+APP_SEED_ENABLED=false
+```
+
+2. Перезапустите приложение:
+
+```bash
+docker compose up -d
+```
+
+3. Удалите `demo-widget` из MySQL-контейнера:
+
+```bash
+docker compose exec mysql mysql -u team_widget -p recruitment_db
+```
+
+В MySQL:
+
+```sql
+DELETE FROM candidate_applications
+WHERE team_request_id = (SELECT id FROM team_requests WHERE slug = 'demo-widget');
+
+DELETE FROM team_requests WHERE slug = 'demo-widget';
+```
+
+4. Если демо-страницы больше не нужны, можно убрать проксирование `/pages/`.
+
+Для Apache удалите или закомментируйте:
+
+```apache
+# ProxyPass /pages/ http://127.0.0.1:8080/pages/
+# ProxyPassReverse /pages/ http://127.0.0.1:8080/pages/
+```
+
+Затем:
+
+```bash
+sudo apache2ctl configtest
+sudo systemctl reload apache2
+```
+
+Для Nginx удалите или закомментируйте:
+
+```nginx
+# location /pages/ {
+#     proxy_pass http://127.0.0.1:8080/pages/;
+#     proxy_set_header Host $host;
+#     proxy_set_header X-Real-IP $remote_addr;
+#     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+#     proxy_set_header X-Forwarded-Proto $scheme;
+# }
+```
+
+Затем:
+
+```bash
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+Остальные маршруты `widgets.embed.js`, `/api/widgets/`, `/lead/`, `/requests/` и `/css/` нужны рабочим виджетам.
 
 ## Развертывание на сервере без Docker
 

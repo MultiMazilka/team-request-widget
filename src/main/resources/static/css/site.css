@@ -51,6 +51,24 @@ code {
     background: rgba(222, 231, 255, 0.1);
 }
 
+pre {
+    margin: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid rgba(222, 231, 255, 0.12);
+    border-radius: 18px;
+    background: rgba(9, 14, 24, 0.72);
+}
+
+pre code {
+    display: block;
+    padding: 1rem;
+    border-radius: 0;
+    background: transparent;
+    line-height: 1.5;
+    white-space: pre;
+}
+
 .page-shell {
     position: relative;
     min-height: 100vh;
@@ -974,4 +992,72 @@ code {
     font-size: 0.88rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
+}
+
+.forum-post--tabs {
+    display: grid;
+    gap: 14px;
+}
+
+.demo-tabs {
+    display: grid;
+    gap: 16px;
+}
+
+.demo-tabs__radio {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.demo-tabs__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.demo-tabs__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0.7rem 1rem;
+    border: 1px solid rgba(222, 231, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(12, 18, 31, 0.58);
+    color: var(--muted);
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.demo-tabs__panel {
+    display: none;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid rgba(222, 231, 255, 0.12);
+    border-radius: 20px;
+    background: rgba(12, 18, 31, 0.42);
+}
+
+.demo-tabs__panel h3 {
+    margin: 0;
+    font-family: "Rockwell", "Georgia", serif;
+}
+
+.demo-tabs__panel p {
+    margin: 0;
+}
+
+#demo-tab-docker:checked ~ .demo-tabs__nav label[for="demo-tab-docker"],
+#demo-tab-apache:checked ~ .demo-tabs__nav label[for="demo-tab-apache"],
+#demo-tab-nginx:checked ~ .demo-tabs__nav label[for="demo-tab-nginx"] {
+    border-color: rgba(224, 122, 79, 0.54);
+    background: rgba(224, 122, 79, 0.16);
+    color: var(--text);
+}
+
+#demo-tab-docker:checked ~ .demo-tabs__panel--docker,
+#demo-tab-apache:checked ~ .demo-tabs__panel--apache,
+#demo-tab-nginx:checked ~ .demo-tabs__panel--nginx {
+    display: grid;
 }

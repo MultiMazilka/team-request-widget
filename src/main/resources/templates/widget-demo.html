@@ -70,6 +70,74 @@
                 Widget-demo не является обязательной частью системы. Это только демонстрационная страница, на которой удобно проверить работу виджета после запуска. После ознакомления ее можно удалить или заменить реальной страницей вашего сайта. Для работы виджета нужен только script-snippet и сервер приложения.
             </p>
         </article>
+
+        <article class="forum-post forum-post--tabs">
+            <div class="forum-post__meta">
+                <span>Удаление demo</span>
+                <span>Docker + reverse proxy</span>
+            </div>
+            <h2>Как убрать эту демо-страницу</h2>
+            <p>
+                Демо-страница появляется из seed-виджета <code>demo-widget</code>. На сервере с Docker отключите seed, удалите запись из MySQL-контейнера и уберите проксирование <code>/pages/</code>, если оно больше не нужно.
+            </p>
+
+            <div class="demo-tabs">
+                <input class="demo-tabs__radio" type="radio" name="demo-cleanup-tabs" id="demo-tab-docker" checked>
+                <input class="demo-tabs__radio" type="radio" name="demo-cleanup-tabs" id="demo-tab-apache">
+                <input class="demo-tabs__radio" type="radio" name="demo-cleanup-tabs" id="demo-tab-nginx">
+
+                <div class="demo-tabs__nav" role="tablist" aria-label="Инструкции по удалению demo-widget">
+                    <label class="demo-tabs__button" for="demo-tab-docker" role="tab">Docker и MySQL</label>
+                    <label class="demo-tabs__button" for="demo-tab-apache" role="tab">Apache</label>
+                    <label class="demo-tabs__button" for="demo-tab-nginx" role="tab">Nginx</label>
+                </div>
+
+                <section class="demo-tabs__panel demo-tabs__panel--docker" role="tabpanel">
+                    <h3>Отключить seed и удалить demo-widget</h3>
+                    <p>В <code>.env</code> проекта на сервере добавьте:</p>
+                    <pre><code>APP_SEED_ENABLED=false</code></pre>
+                    <p>В <code>compose.yaml</code> у сервиса <code>app</code> должна быть переменная:</p>
+                    <pre><code>APP_SEED_ENABLED: ${APP_SEED_ENABLED:-false}</code></pre>
+                    <p>Перезапустите контейнеры и удалите демо-виджет из MySQL-контейнера:</p>
+                    <pre><code>cd /opt/team-request-widget
+docker compose up -d
+docker compose exec mysql mysql -u team_widget -p recruitment_db</code></pre>
+                    <p>В MySQL выполните:</p>
+                    <pre><code>DELETE FROM candidate_applications
+WHERE team_request_id = (SELECT id FROM team_requests WHERE slug = 'demo-widget');
+
+DELETE FROM team_requests WHERE slug = 'demo-widget';</code></pre>
+                    <p>После этого <code>/pages/widget-demo.html</code> перестанет находить зарегистрированный виджет.</p>
+                </section>
+
+                <section class="demo-tabs__panel demo-tabs__panel--apache" role="tabpanel">
+                    <h3>Убрать маршрут из Apache</h3>
+                    <p>Если демо-страницы больше не нужны, удалите или закомментируйте проксирование <code>/pages/</code> в Apache VirtualHost:</p>
+                    <pre><code># ProxyPass /pages/ http://127.0.0.1:8080/pages/
+# ProxyPassReverse /pages/ http://127.0.0.1:8080/pages/</code></pre>
+                    <p>Проверьте конфиг и перезагрузите Apache:</p>
+                    <pre><code>sudo apache2ctl configtest
+sudo systemctl reload apache2</code></pre>
+                    <p>Остальные маршруты виджета оставьте, если реальные страницы продолжают использовать embedded-widget.</p>
+                </section>
+
+                <section class="demo-tabs__panel demo-tabs__panel--nginx" role="tabpanel">
+                    <h3>Убрать маршрут из Nginx</h3>
+                    <p>Если сайт обслуживается через Nginx, удалите или закомментируйте location для <code>/pages/</code>:</p>
+                    <pre><code># location /pages/ {
+#     proxy_pass http://127.0.0.1:8080/pages/;
+#     proxy_set_header Host $host;
+#     proxy_set_header X-Real-IP $remote_addr;
+#     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+#     proxy_set_header X-Forwarded-Proto $scheme;
+# }</code></pre>
+                    <p>Проверьте конфиг и перезагрузите Nginx:</p>
+                    <pre><code>sudo nginx -t
+sudo systemctl reload nginx</code></pre>
+                    <p>Для рабочих виджетов оставьте проксирование <code>/widgets.embed.js</code>, <code>/api/widgets/</code>, <code>/lead/</code>, <code>/requests/</code> и <code>/css/</code>.</p>
+                </section>
+            </div>
+        </article>
     </section>
 </main>
 

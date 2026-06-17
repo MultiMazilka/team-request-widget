@@ -11,6 +11,7 @@ services:
       SERVER_PORT: 8080
       ADMIN_API_KEY: ${ADMIN_API_KEY}
       DEMO_WIDGET_LEAD_API_KEY: ${DEMO_WIDGET_LEAD_API_KEY}
+      APP_SEED_ENABLED: ${APP_SEED_ENABLED:-true}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}?useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
