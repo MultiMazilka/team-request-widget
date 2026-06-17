@@ -68,26 +68,84 @@ http://localhost:8080/pages/widget-demo.html
 
 ## Docker-развертывание
 
-1. Соберите образ:
+Этот вариант подходит для сервера, где основной сайт уже работает через Apache на хосте. В Docker запускаются только приложение и MySQL, а Apache проксирует маршруты виджета на `127.0.0.1:8080`.
+
+1. Склонируйте проект на сервер:
 
 ```bash
-docker build -t team-request-widget .
+git clone https://github.com/USERNAME/team-request-widget.git /opt/team-request-widget
+cd /opt/team-request-widget
 ```
 
-2. Запустите контейнер, передав настройки БД и ключ администратора:
+2. Создайте `.env` из примера и замените секреты:
 
 ```bash
-docker run -d --name team-request-widget \
-  -p 8080:8080 \
-  -e SERVER_PORT=8080 \
-  -e ADMIN_API_KEY='replace-with-secure-admin-key' \
-  -e SPRING_DATASOURCE_URL='jdbc:mysql://host.docker.internal:3306/recruitment_db?useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci&useSSL=false&serverTimezone=UTC' \
-  -e SPRING_DATASOURCE_USERNAME=root \
-  -e SPRING_DATASOURCE_PASSWORD=your-password \
-  team-request-widget
+cp .env.example .env
+nano .env
 ```
 
-На Linux вместо `host.docker.internal` обычно указывают адрес MySQL-сервера в Docker-сети или hostname сервиса БД.
+3. Запустите контейнеры:
+
+```bash
+docker compose up -d --build
+```
+
+4. Проверьте, что приложение отвечает на хосте:
+
+```bash
+curl -I http://127.0.0.1:8080/pages/widget-demo.html
+docker compose ps
+```
+
+5. В существующий Apache `<VirtualHost>` домена добавьте проксирование маршрутов виджета:
+
+```apache
+ProxyPreserveHost On
+
+ProxyPass /widgets.embed.js http://127.0.0.1:8080/widgets.embed.js
+ProxyPassReverse /widgets.embed.js http://127.0.0.1:8080/widgets.embed.js
+
+ProxyPass /api/widgets/ http://127.0.0.1:8080/api/widgets/
+ProxyPassReverse /api/widgets/ http://127.0.0.1:8080/api/widgets/
+
+ProxyPass /api/admin/widgets http://127.0.0.1:8080/api/admin/widgets
+ProxyPassReverse /api/admin/widgets http://127.0.0.1:8080/api/admin/widgets
+
+ProxyPass /lead/ http://127.0.0.1:8080/lead/
+ProxyPassReverse /lead/ http://127.0.0.1:8080/lead/
+
+ProxyPass /requests/ http://127.0.0.1:8080/requests/
+ProxyPassReverse /requests/ http://127.0.0.1:8080/requests/
+
+ProxyPass /pages/ http://127.0.0.1:8080/pages/
+ProxyPassReverse /pages/ http://127.0.0.1:8080/pages/
+
+ProxyPass /css/ http://127.0.0.1:8080/css/
+ProxyPassReverse /css/ http://127.0.0.1:8080/css/
+```
+
+Если модули proxy еще не включены:
+
+```bash
+sudo a2enmod proxy proxy_http headers
+sudo apache2ctl configtest
+sudo systemctl reload apache2
+```
+
+6. В HTML-страницу существующего сайта вставьте snippet:
+
+```html
+<script src="/widgets.embed.js" data-team-widget="demo-widget"></script>
+```
+
+Обновление с git:
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+Данные MySQL хранятся в Docker volume `team-request-widget_mysql-data` и не удаляются при пересборке приложения.
 
 ## Развертывание на сервере без Docker
 
