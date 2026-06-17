@@ -73,7 +73,7 @@ http://localhost:8080/pages/widget-demo.html
 1. Склонируйте проект на сервер:
 
 ```bash
-git clone https://github.com/USERNAME/team-request-widget.git /opt/team-request-widget
+git clone https://github.com/MultiMazilka/team-request-widget.git /opt/team-request-widget
 cd /opt/team-request-widget
 ```
 
